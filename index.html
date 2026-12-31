@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10131d">
+    <meta name="description" content="A simple clock and stopwatch with customizable wallpapers.">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <title>Tick — Clock & Stopwatch</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #10131d;
+        color: #f4f5fb;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px 24px 74px;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(89, 96, 190, .2), transparent 48%),
+          #10131d;
+        transition: background 350ms ease;
+      }
+
+      .wallpaper-note {
+        position: fixed;
+        right: 16px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        left: 16px;
+        margin: 0;
+        color: #e9eaff;
+        font-size: .78rem;
+        line-height: 1.45;
+        text-align: center;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, .65);
+      }
+
+      body[data-wallpaper="ocean"] {
+        background:
+          radial-gradient(ellipse at 15% 15%, rgba(28, 168, 169, .28), transparent 42%),
+          radial-gradient(ellipse at 90% 85%, rgba(50, 94, 190, .3), transparent 45%),
+          #0b1721;
+      }
+
+      body[data-wallpaper="sunset"] {
+        background:
+          radial-gradient(ellipse at 85% 10%, rgba(228, 111, 119, .27), transparent 42%),
+          radial-gradient(ellipse at 10% 90%, rgba(214, 133, 69, .24), transparent 45%),
+          #21151d;
+      }
+
+      main {
+        width: min(100%, 440px);
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-radius: 28px;
+        background: rgba(24, 27, 40, .94);
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .4);
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 30px 28px 22px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin: 0;
+        color: #aab0c4;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 11px;
+        background: #7679f6;
+        color: white;
+        font-size: 1.1rem;
+      }
+
+      .wallpaper-button,
+      .install-button {
+        min-height: 38px;
+        padding: 0 12px;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 11px;
+        background: #202436;
+        color: #d8dafa;
+        font: inherit;
+        font-size: .78rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .wallpaper-button:focus-visible,
+      .install-button:focus-visible { outline: 3px solid #a9abff; outline-offset: 3px; }
+
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        margin: 0 18px;
+        padding: 5px;
+        border-radius: 14px;
+        background: #11141e;
+      }
+
+      .tab {
+        min-height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #9298ad;
+        font: inherit;
+        font-size: .92rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      .tab[aria-selected="true"] {
+        background: #292d40;
+        color: #fff;
+        box-shadow: 0 2px 7px rgba(0, 0, 0, .18);
+      }
+
+      .panel {
+        min-height: 350px;
+        padding: 42px 26px 28px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 17px;
+        color: #9298ad;
+        font-size: .78rem;
+        font-weight: 650;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .time {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(3.25rem, 14vw, 5rem);
+        font-weight: 550;
+        letter-spacing: -.075em;
+        line-height: 1;
+      }
+
+      .time .seconds { color: #a9abff; }
+
+      .date {
+        margin: 17px 0 0;
+        color: #aab0c4;
+        font-size: .98rem;
+      }
+
+      .stopwatch-time { letter-spacing: -.06em; }
+      .stopwatch-time .fraction { color: #a9abff; font-size: .62em; }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 35px;
+      }
+
+      .action {
+        min-width: 112px;
+        min-height: 48px;
+        padding: 0 22px;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 14px;
+        background: #2a2e40;
+        color: #f4f5fb;
+        font: inherit;
+        font-size: .94rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform .15s ease, filter .15s ease;
+      }
+
+      .action:hover { filter: brightness(1.12); }
+      .action:active { transform: scale(.97); }
+      .action:focus-visible, .tab:focus-visible { outline: 3px solid #a9abff; outline-offset: 3px; }
+      .action.primary { border-color: transparent; background: #7679f6; }
+      .action:disabled { cursor: not-allowed; opacity: .45; }
+
+      .laps {
+        max-height: 138px;
+        overflow-y: auto;
+        margin: 23px 0 0;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+      }
+
+      .laps:empty { display: none; }
+
+      .laps li {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 2px;
+        border-top: 1px solid rgba(255, 255, 255, .08);
+        color: #aab0c4;
+        font-size: .88rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .laps time { color: #f4f5fb; }
+
+      footer {
+        padding: 15px 24px 20px;
+        color: #737a91;
+        font-size: .76rem;
+        text-align: center;
+      }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 420px) {
+        body { padding: 14px 14px 64px; }
+        header { padding: 24px 22px 19px; }
+        .panel { min-height: 330px; padding: 38px 20px 24px; }
+        .action { min-width: 102px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="brand"><span class="brand-mark" aria-hidden="true">◷</span> Tick</p>
+        <div class="header-actions">
+          <button class="wallpaper-button" id="wallpaper-button" type="button" aria-label="Change wallpaper">Wallpaper: Midnight</button>
+          <button class="install-button" id="install-button" type="button" hidden>Install</button>
+        </div>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Clock tools">
+        <button class="tab" id="clock-tab" type="button" role="tab" aria-selected="true" aria-controls="clock-panel">Clock</button>
+        <button class="tab" id="stopwatch-tab" type="button" role="tab" aria-selected="false" aria-controls="stopwatch-panel" tabindex="-1">Stopwatch</button>
+      </div>
+
+      <section class="panel" id="clock-panel" role="tabpanel" aria-labelledby="clock-tab">
+        <p class="eyebrow">Your local time</p>
+        <p class="time" id="clock-time" aria-live="off"></p>
+        <p class="date" id="clock-date"></p>
+      </section>
+
+      <section class="panel" id="stopwatch-panel" role="tabpanel" aria-labelledby="stopwatch-tab" hidden>
+        <p class="eyebrow" id="stopwatch-status">Ready when you are</p>
+        <p class="time stopwatch-time" id="stopwatch-time" role="timer" aria-label="00 minutes, 00 seconds, 00 hundredths">
+          <span id="stopwatch-main">00:00</span><span class="fraction" id="stopwatch-fraction">.00</span>
+        </p>
+        <div class="controls">
+          <button class="action" id="lap-button" type="button" disabled>Lap</button>
+          <button class="action primary" id="start-button" type="button">Start</button>
+          <button class="action" id="reset-button" type="button" disabled>Reset</button>
+        </div>
+        <ol class="laps" id="laps" aria-label="Lap times" aria-live="polite"></ol>
+      </section>
+
+      <footer>Simple time, right at your fingertips.</footer>
+    </main>
+
+    <p class="wallpaper-note">Rohit Kuntal ke dwara<br>Pehli app · Samaj sudhar ke liye</p>
+
+    <script>
+      const clockTime = document.querySelector("#clock-time");
+      const clockDate = document.querySelector("#clock-date");
+      const wallpaperButton = document.querySelector("#wallpaper-button");
+      const installButton = document.querySelector("#install-button");
+      const tabs = [...document.querySelectorAll(".tab")];
+      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+      let installPrompt = null;
+      const wallpapers = [
+        { id: "midnight", name: "Midnight" },
+        { id: "ocean", name: "Ocean" },
+        { id: "sunset", name: "Sunset" }
+      ];
+      let wallpaperIndex = 0;
+
+      wallpaperButton.addEventListener("click", () => {
+        wallpaperIndex = (wallpaperIndex + 1) % wallpapers.length;
+        const wallpaper = wallpapers[wallpaperIndex];
+        document.body.dataset.wallpaper = wallpaper.id;
+        wallpaperButton.textContent = `Wallpaper: ${wallpaper.name}`;
+        wallpaperButton.setAttribute("aria-label", `Change wallpaper. Current wallpaper: ${wallpaper.name}`);
+      });
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+        installButton.hidden = false;
+      });
+
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) return;
+        await installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installButton.hidden = true;
+      });
+
+      function updateClock() {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat(undefined, {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+        const part = (type) => parts.find((item) => item.type === type)?.value ?? "00";
+        clockTime.innerHTML = `${part("hour")}:${part("minute")}<span class="seconds">:${part("second")}</span>`;
+        clockDate.textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        }).format(now);
+      }
+
+      function selectTab(selectedTab) {
+        tabs.forEach((tab, index) => {
+          const selected = tab === selectedTab;
+          tab.setAttribute("aria-selected", String(selected));
+          tab.tabIndex = selected ? 0 : -1;
+          panels[index].hidden = !selected;
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => selectTab(tab));
+        tab.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            const nextTab = tabs[(index + direction + tabs.length) % tabs.length];
+            selectTab(nextTab);
+            nextTab.focus();
+          }
+        });
+      });
+
+      const mainTime = document.querySelector("#stopwatch-main");
+      const fractionTime = document.querySelector("#stopwatch-fraction");
+      const timerDisplay = document.querySelector("#stopwatch-time");
+      const startButton = document.querySelector("#start-button");
+      const lapButton = document.querySelector("#lap-button");
+      const resetButton = document.querySelector("#reset-button");
+      const status = document.querySelector("#stopwatch-status");
+      const laps = document.querySelector("#laps");
+      let startedAt = 0;
+      let elapsedBeforeStart = 0;
+      let frameId = null;
+      let lapCount = 0;
+
+      function formatElapsed(milliseconds) {
+        const centiseconds = Math.floor(milliseconds / 10);
+        const minutes = Math.floor(centiseconds / 6000);
+        const seconds = Math.floor((centiseconds % 6000) / 100);
+        const hundredths = centiseconds % 100;
+        return {
+          main: `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`,
+          fraction: `.${String(hundredths).padStart(2, "0")}`
+        };
+      }
+
+      function renderStopwatch() {
+        const elapsed = elapsedBeforeStart + (startedAt ? performance.now() - startedAt : 0);
+        const formatted = formatElapsed(elapsed);
+        mainTime.textContent = formatted.main;
+        fractionTime.textContent = formatted.fraction;
+        timerDisplay.setAttribute("aria-label", `${formatted.main} minutes and seconds, ${formatted.fraction.slice(1)} hundredths`);
+        if (startedAt) frameId = requestAnimationFrame(renderStopwatch);
+      }
+
+      startButton.addEventListener("click", () => {
+        if (startedAt) {
+          elapsedBeforeStart += performance.now() - startedAt;
+          startedAt = 0;
+          cancelAnimationFrame(frameId);
+          startButton.textContent = "Resume";
+          status.textContent = "Paused";
+        } else {
+          startedAt = performance.now();
+          startButton.textContent = "Pause";
+          status.textContent = "Time is running";
+          frameId = requestAnimationFrame(renderStopwatch);
+        }
+        lapButton.disabled = !startedAt;
+        resetButton.disabled = false;
+      });
+
+      lapButton.addEventListener("click", () => {
+        lapCount += 1;
+        const elapsed = elapsedBeforeStart + performance.now() - startedAt;
+        const formatted = formatElapsed(elapsed);
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        const time = document.createElement("time");
+        label.textContent = `Lap ${lapCount}`;
+        time.textContent = `${formatted.main}${formatted.fraction}`;
+        item.append(label, time);
+        laps.prepend(item);
+      });
+
+      resetButton.addEventListener("click", () => {
+        cancelAnimationFrame(frameId);
+        startedAt = 0;
+        elapsedBeforeStart = 0;
+        lapCount = 0;
+        laps.replaceChildren();
+        mainTime.textContent = "00:00";
+        fractionTime.textContent = ".00";
+        timerDisplay.setAttribute("aria-label", "00 minutes, 00 seconds, 00 hundredths");
+        startButton.textContent = "Start";
+        lapButton.disabled = true;
+        resetButton.disabled = true;
+        status.textContent = "Ready when you are";
+      });
+
+      updateClock();
+      window.setInterval(updateClock, 250);
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./service-worker.js")
+            .catch((error) => console.error("Service worker registration failed:", error));
+        });
+      }
+    </script>
+  </body>
+</html>
