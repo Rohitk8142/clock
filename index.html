@@ -244,6 +244,24 @@
 
       [hidden] { display: none !important; }
 
+      @media (min-width: 701px) {
+        body {
+          display: flex;
+          justify-content: flex-end;
+          padding: 32px clamp(24px, 5vw, 96px) 74px 32px;
+          background-attachment: fixed;
+          background-position: center;
+          background-size: cover;
+        }
+
+        main { width: min(100%, 370px); }
+        header { padding: 22px 22px 16px; }
+        .panel { min-height: 300px; padding: 34px 20px 22px; }
+        .time { font-size: clamp(2.6rem, 4vw, 3.5rem); }
+        .controls { gap: 8px; margin-top: 28px; }
+        .action { min-width: 88px; padding: 0 14px; }
+      }
+
       @media (max-width: 420px) {
         body { padding: 14px 14px 64px; }
         header { padding: 24px 22px 19px; }
