@@ -58,6 +58,14 @@
           #21151d;
       }
 
+      body[data-wallpaper="kumher"] {
+        background:
+          linear-gradient(90deg, rgba(8, 10, 18, .22), rgba(8, 10, 18, .08)),
+          var(--kumher-image, linear-gradient(135deg, #6d4b32, #2e3f34));
+        background-position: center;
+        background-size: cover;
+      }
+
       main {
         width: min(100%, 440px);
         overflow: hidden;
@@ -318,11 +326,28 @@
       const panels = [...document.querySelectorAll('[role="tabpanel"]')];
       let installPrompt = null;
       const wallpapers = [
+        { id: "kumher", name: "Kumher Live" },
         { id: "midnight", name: "Midnight" },
         { id: "ocean", name: "Ocean" },
         { id: "sunset", name: "Sunset" }
       ];
       let wallpaperIndex = 0;
+
+      function showRandomKumherPhoto() {
+        const lock = Math.floor(Math.random() * 100000) + 1;
+        const imageUrl = `https://loremflickr.com/1920/1080/kumher,rajasthan,india?lock=${lock}`;
+        const image = new Image();
+        image.onload = () => {
+          document.documentElement.style.setProperty("--kumher-image", `url("${imageUrl}")`);
+        };
+        image.onerror = () => {
+          document.documentElement.style.setProperty(
+            "--kumher-image",
+            "linear-gradient(135deg, #9a6641, #3f5d4c)"
+          );
+        };
+        image.src = imageUrl;
+      }
 
       wallpaperButton.addEventListener("click", () => {
         wallpaperIndex = (wallpaperIndex + 1) % wallpapers.length;
@@ -330,7 +355,15 @@
         document.body.dataset.wallpaper = wallpaper.id;
         wallpaperButton.textContent = `Wallpaper: ${wallpaper.name}`;
         wallpaperButton.setAttribute("aria-label", `Change wallpaper. Current wallpaper: ${wallpaper.name}`);
+        if (wallpaper.id === "kumher") showRandomKumherPhoto();
       });
+
+      document.body.dataset.wallpaper = "kumher";
+      wallpaperButton.textContent = "Wallpaper: Kumher Live";
+      showRandomKumherPhoto();
+      window.setInterval(() => {
+        if (document.body.dataset.wallpaper === "kumher") showRandomKumherPhoto();
+      }, 45000);
 
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();

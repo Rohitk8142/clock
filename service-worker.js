@@ -1,4 +1,4 @@
-const CACHE_NAME = "tick-clock-v2";
+const CACHE_NAME = "tick-clock-v3";
 const APP_FILES = [
   "./",
   "./index.html",
