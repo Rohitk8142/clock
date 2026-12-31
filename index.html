@@ -58,14 +58,6 @@
           #21151d;
       }
 
-      body[data-wallpaper="kumher"] {
-        background:
-          linear-gradient(90deg, rgba(8, 10, 18, .22), rgba(8, 10, 18, .08)),
-          var(--kumher-image, linear-gradient(135deg, #6d4b32, #2e3f34));
-        background-position: center;
-        background-size: cover;
-      }
-
       main {
         width: min(100%, 440px);
         overflow: hidden;
@@ -254,20 +246,43 @@
 
       @media (min-width: 701px) {
         body {
-          display: flex;
-          justify-content: flex-end;
-          padding: 32px clamp(24px, 5vw, 96px) 74px 32px;
+          display: block;
+          padding: 0;
           background-attachment: fixed;
           background-position: center;
           background-size: cover;
         }
 
-        main { width: min(100%, 370px); }
-        header { padding: 22px 22px 16px; }
-        .panel { min-height: 300px; padding: 34px 20px 22px; }
-        .time { font-size: clamp(2.6rem, 4vw, 3.5rem); }
-        .controls { gap: 8px; margin-top: 28px; }
-        .action { min-width: 88px; padding: 0 14px; }
+        main {
+          position: fixed;
+          top: 50%;
+          right: clamp(24px, 5vw, 84px);
+          width: min(320px, calc(100vw - 48px));
+          transform: translateY(-50%);
+          border-color: rgba(255, 255, 255, .2);
+          border-radius: 24px;
+          background: rgba(17, 20, 32, .74);
+          box-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+        }
+
+        header { padding: 19px 19px 14px; }
+        .brand { font-size: .7rem; }
+        .brand-mark { width: 30px; height: 30px; }
+        .wallpaper-button,
+        .install-button { min-height: 34px; padding: 0 9px; font-size: .7rem; }
+        .tabs { margin: 0 14px; }
+        .tab { min-height: 38px; font-size: .82rem; }
+        .panel { min-height: 230px; padding: 28px 16px 20px; }
+        .eyebrow { margin-bottom: 13px; font-size: .68rem; }
+        .time { font-size: clamp(2.25rem, 3.5vw, 2.8rem); }
+        .date { margin-top: 12px; font-size: .83rem; }
+        .controls { gap: 7px; margin-top: 24px; }
+        .action { min-width: 78px; min-height: 42px; padding: 0 11px; font-size: .82rem; }
+        .laps { max-height: 108px; margin-top: 16px; }
+        footer { padding: 10px 16px 15px; font-size: .68rem; }
+        .wallpaper-note { right: 28px; bottom: 18px; left: 28px; }
       }
 
       @media (max-width: 420px) {
@@ -326,28 +341,11 @@
       const panels = [...document.querySelectorAll('[role="tabpanel"]')];
       let installPrompt = null;
       const wallpapers = [
-        { id: "kumher", name: "Kumher Live" },
         { id: "midnight", name: "Midnight" },
         { id: "ocean", name: "Ocean" },
         { id: "sunset", name: "Sunset" }
       ];
       let wallpaperIndex = 0;
-
-      function showRandomKumherPhoto() {
-        const lock = Math.floor(Math.random() * 100000) + 1;
-        const imageUrl = `https://loremflickr.com/1920/1080/kumher,rajasthan,india?lock=${lock}`;
-        const image = new Image();
-        image.onload = () => {
-          document.documentElement.style.setProperty("--kumher-image", `url("${imageUrl}")`);
-        };
-        image.onerror = () => {
-          document.documentElement.style.setProperty(
-            "--kumher-image",
-            "linear-gradient(135deg, #9a6641, #3f5d4c)"
-          );
-        };
-        image.src = imageUrl;
-      }
 
       wallpaperButton.addEventListener("click", () => {
         wallpaperIndex = (wallpaperIndex + 1) % wallpapers.length;
@@ -355,15 +353,7 @@
         document.body.dataset.wallpaper = wallpaper.id;
         wallpaperButton.textContent = `Wallpaper: ${wallpaper.name}`;
         wallpaperButton.setAttribute("aria-label", `Change wallpaper. Current wallpaper: ${wallpaper.name}`);
-        if (wallpaper.id === "kumher") showRandomKumherPhoto();
       });
-
-      document.body.dataset.wallpaper = "kumher";
-      wallpaperButton.textContent = "Wallpaper: Kumher Live";
-      showRandomKumherPhoto();
-      window.setInterval(() => {
-        if (document.body.dataset.wallpaper === "kumher") showRandomKumherPhoto();
-      }, 3000);
 
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
